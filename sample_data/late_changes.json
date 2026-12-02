@@ -1,0 +1,46 @@
+{
+  "expected_epoch": 1,
+  "operator": "evening-desk",
+  "records": [
+    {
+      "key": "first",
+      "revision": 2,
+      "title": "布面色差与灯箱检验补遗",
+      "body": "布面色差与灯箱检验补遗。对色样必须在指定光源下与封存色卡逐片比对。",
+      "region": "central",
+      "group": "colour",
+      "roles": [],
+      "tags": [
+        "布面色差",
+        "招采"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "招采"
+      },
+      "starts": 11000,
+      "ends": 14700,
+      "attributes": {
+        "clock": {
+          "observed_at": 14000,
+          "value": 0.99
+        },
+        "clearance": "release-main",
+        "amendment": "thread-approval",
+        "question_contract": "colour"
+      }
+    },
+    {
+      "key": "delayed-error",
+      "title": "布面色差与灯箱检验补遗",
+      "starts": 15001,
+      "ends": 15000
+    }
+  ],
+  "remove": [
+    {
+      "key": "unrelated",
+      "revision": 2
+    }
+  ]
+}

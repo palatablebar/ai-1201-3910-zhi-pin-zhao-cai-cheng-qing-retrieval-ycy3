@@ -1,0 +1,165 @@
+{
+  "expected_epoch": 0,
+  "operator": "duty-desk",
+  "records": [
+    {
+      "key": "first",
+      "revision": 1,
+      "title": "布面色差与灯箱检验补遗",
+      "body": "布面色差与灯箱检验补遗。对色样必须在指定光源下与封存色卡逐片比对。",
+      "region": "central",
+      "group": "colour",
+      "roles": [],
+      "tags": [
+        "布面色差",
+        "招采"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "招采"
+      },
+      "starts": 11000,
+      "ends": 14700,
+      "attributes": {
+        "clock": {
+          "observed_at": 11990,
+          "value": 0.9,
+          "slot_at": 12400
+        },
+        "clearance": "release-main",
+        "amendment": "thread-approval",
+        "question_contract": "colour"
+      }
+    },
+    {
+      "key": "private",
+      "revision": 1,
+      "title": "布面色差内部审批意见",
+      "body": "布面色差内部审批意见。对色样必须在指定光源下与封存色卡逐片比对。\n内部协调记录待复核。",
+      "region": "central",
+      "group": "colour",
+      "roles": [
+        "internal"
+      ],
+      "tags": [
+        "布面色差",
+        "招采"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "招采"
+      },
+      "starts": 11060,
+      "ends": 15200,
+      "attributes": {
+        "clock": {
+          "observed_at": 11190,
+          "value": 0.8200000000000001,
+          "slot_at": 14000
+        },
+        "clearance": "release-staff"
+      }
+    },
+    {
+      "key": "backup",
+      "revision": 1,
+      "title": "布面色差批次抽检说明",
+      "body": "布面色差批次抽检说明。对色样必须在指定光源下与封存色卡逐片比对。\n备选项应由当班人员确认，接受现场更改。",
+      "region": "central",
+      "group": "samples",
+      "roles": [],
+      "tags": [
+        "布面色差",
+        "招采"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "招采"
+      },
+      "starts": 11120,
+      "ends": 15700,
+      "attributes": {
+        "clock": {
+          "observed_at": 10390,
+          "value": 0.74,
+          "slot_at": 15600
+        },
+        "clearance": "release-main"
+      }
+    },
+    {
+      "key": "unrelated",
+      "revision": 1,
+      "title": "外箱标签邮寄要求",
+      "body": "外箱标签邮寄要求。请携带当班签收记录。",
+      "region": "central",
+      "group": "delivery",
+      "roles": [],
+      "tags": [
+        "外箱标签邮寄要求",
+        "招采"
+      ],
+      "facets": {
+        "route": "transfer",
+        "class": "招采"
+      },
+      "starts": 11180,
+      "ends": 16200,
+      "attributes": {
+        "clock": {
+          "observed_at": 9590,
+          "value": 0.66,
+          "slot_at": 17200
+        }
+      }
+    }
+  ],
+  "policy": {
+    "aliases": {
+      "对色容差": "布面色差"
+    },
+    "selection": {
+      "character_budget": 240,
+      "per_document": 2
+    },
+    "guard": {
+      "lead": 60,
+      "clearances": {
+        "release-main": {
+          "revision": 1,
+          "release_at": 11700
+        },
+        "release-staff": {
+          "revision": 1,
+          "release_at": 11700,
+          "roles": [
+            "internal"
+          ]
+        }
+      }
+    },
+    "signal": {},
+    "operation": {
+      "addenda": [
+        {
+          "id": "thread-approval",
+          "issued": 11800,
+          "revision": 1,
+          "precedence": 1
+        },
+        {
+          "id": "photo-light",
+          "issued": 11900,
+          "revision": 2,
+          "precedence": 8,
+          "replaces": [
+            "thread-approval"
+          ],
+          "lots": [
+            "loom-a"
+          ]
+        }
+      ]
+    }
+  }
+}

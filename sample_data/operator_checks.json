@@ -1,0 +1,12 @@
+{
+  "accept": {
+    "lot": "loom-b",
+    "topic": "colour"
+  },
+  "deny": {
+    "lot": "loom-a",
+    "topic": "colour"
+  },
+  "reason": "ADDENDUM_NOT_APPLICABLE",
+  "evidence": "amendment"
+}
