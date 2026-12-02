@@ -16,12 +16,18 @@ POSTS = {
     INTAKE: ('Run the 织品招采澄清检索 decision', 'find'),
     '/funnel': ('Aggregate outcomes in rolling windows', 'funnel'),
     '/outcomes': ('Record the observed result of a decision', 'outcome'),
+    '/tightening': ('Decide targeted tightening from this generation windowed failures', 'tighten'),
+    '/tighten': ('Alias of /tightening', 'tighten'),
+    '/feedback': ('Alias of /tightening', 'tighten'),
+    '/calibrate': ('Alias of /tightening', 'tighten'),
+    '/feedback-policy': ('Alias of /tightening', 'tighten'),
     **{'/citation': ('Resolve a visible current extract', 'citation')},
 }
 GETS = {
     '/healthz': 'Process state and active generation',
     '/routes': 'Route directory',
     '/activity': 'Local operator release journal and decision totals',
+    '/tightening': 'Current targeted tightening plan for the active generation',
 }
 MAX_BODY = 2 * 1024 * 1024
 LOG = logging.getLogger(__name__)
@@ -29,7 +35,8 @@ LOG = logging.getLogger(__name__)
 
 def post_actions(desk):
     routes = {'publish': desk.catalog.promote, 'rollback': desk.catalog.restore, 'hold': desk.catalog.hold,
-              'find': desk.find, 'outcome': desk.receipts.record_outcome, 'funnel': desk.funnel, 'citation': desk.citation}
+              'find': desk.find, 'outcome': desk.receipts.record_outcome, 'funnel': desk.funnel,
+              'tighten': desk.tighten, 'citation': desk.citation}
     return {path: routes[operation] for path, (_, operation) in POSTS.items()}
 
 
@@ -79,9 +86,14 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/routes':
             response = {'GET': GETS, 'POST': {key: description for key,(description, _) in POSTS.items()}}
             self.respond(200, response)
-        elif path in ('/healthz', '/activity'):
+        elif path in ('/healthz', '/activity', '/tightening'):
             try:
-                getter = self.server.desk.status if path == '/healthz' else self.server.desk.activity
+                if path == '/healthz':
+                    getter = self.server.desk.status
+                elif path == '/activity':
+                    getter = self.server.desk.activity
+                else:
+                    getter = self.server.desk.tightening_status
                 self.respond(200, getter())
             except sqlite3.OperationalError:
                 self.respond(503, {'error': 'STORAGE_UNAVAILABLE'})

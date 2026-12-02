@@ -14,6 +14,7 @@
 | M5 addendum_citations | 从现行可见句段提取原文，保留修订号、字符跨度与引用摘要 | `POST /answer-tender` | `src/tenderloom/addendum_citations/contracts.py` `src/tenderloom/addendum_citations/quotes.py` `src/tenderloom/addendum_citations/service.py` | `tests/test_addendum_citations.py` |
 | M6 clarification_log | 记录决定与后续结果，按窗口查阅去重后的观测 | `GET /activity` | `src/tenderloom/clarification_log/contracts.py`  `src/tenderloom/clarification_log/service.py` | `tests/test_clarification_log.py` |
 | M7 amendment_chain | 按批次和生效时间解析补遗替换链，保留当前公开条款 | `POST /answer-tender` | `src/tenderloom/amendment_chain/contracts.py` `src/tenderloom/amendment_chain/amendment_chain_rules.py` | `tests/test_amendment_chain.py` |
+| M8 tightening | 按本代际窗内误答集中度决定定向收紧的追问与缺支撑条款，持久化决定并在新请求上执行可靠支撑门槛/条款隔离 | `tighten` 子命令  `POST /tightening`  `GET /tightening` | `src/tenderloom/tightening/contracts.py` `src/tenderloom/tightening/analysis.py` `src/tenderloom/tightening/store.py` `src/tenderloom/tightening/service.py` | `tests/test_tightening.py` |
 
 ## 边界回归
 
@@ -27,5 +28,10 @@
 | TRAP-45 | 中文引文段落保留原文字符边界 | `src/tenderloom/tender_passages/service.py` | `tests/test_tender_passages.py::TestRetrieval::test_excerpt_has_original_offsets` |
 | TRAP-53 | 加入其他候选不改变已存在候选的信号 | `src/tenderloom/notice_freshness/service.py` | `tests/test_notice_freshness.py::TestSignal::test_candidate_invariance_in_mixed_batch` |
 | TRAP-54 | 修改字典后下游不复用上一份索引 | `src/tenderloom/tender_passages/service.py` | `tests/test_tender_passages.py::TestRetrieval::test_upstream_dictionary_replacement` |
+| FT-1 | 样本稀疏或滑出统计窗的旧失败不得触发收紧 | `src/tenderloom/tightening/analysis.py` | `tests/test_tightening.py::TestDecisionEngine::test_sparse_sample_does_not_trigger`  `test_old_failures_slide_out_of_window_into_stale` |
+| FT-2 | 收紧只落集中目标，未命中追问与名单外条款保持原口径 | `src/tenderloom/tightening/analysis.py` `src/tenderloom/flow.py` | `tests/test_tightening.py::TestShiftReplayEndToEnd::test_decision_targets_and_enforcement` |
+| FT-3 | 受影响追问缺可靠支撑时不给无依据引文，强支撑条款照常引用 | `src/tenderloom/addendum_citations/quotes.py` | `tests/test_tightening.py::TestSupportGateSelection` |
+| FT-4 | 同 request_id 重试沿用收紧前原答且不新增回执，重启后决定仍生效 | `src/tenderloom/flow.py` `src/tenderloom/tightening/store.py` | `tests/test_tightening.py::TestShiftReplayEndToEnd::test_decision_targets_and_enforcement` |
+| FT-5 | 收紧决定同时提供 CLI、HTTP 与班次重放入口 | `src/tenderloom/cli.py` `src/tenderloom/http_api.py` `scripts/feedback_shift.py` | `tests/test_tightening.py::TestShiftReplayEndToEnd::test_cli_tighten_and_http_routes`  `test_replay_script_completes_ok` |
 
 发布安装同一个版本的索引、信号、限制与排序策略。服务以一次读取获得内容和实时限制，每张回执记录使用的版本与激活代际。

@@ -1,0 +1,11 @@
+{
+  "at": 13000,
+  "window_seconds": 1800,
+  "min_samples": 3,
+  "min_failures": 2,
+  "min_error_rate": 0.5,
+  "min_failure_share": 0.5,
+  "reliable_min_passage": 0.3,
+  "reliable_min_terms": 2,
+  "operator": "shift-lead"
+}

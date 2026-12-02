@@ -100,6 +100,26 @@ class Receipts:
             found = database.execute(query,(release,begin,end)).fetchall()
         return {key:dict(total=size,failed=bad) for key,size,bad in found}
 
+    def feedback_events(self, release, begin, end):
+        """窗内反馈明细：回执决定内容（含归属与引文）与结果标记的联表。"""
+        query = '''SELECT r.nonce AS run, r.observed_at AS requested_at, r.lane AS lane,
+                          r.content AS content, f.observed AS feedback_at,
+                          f.failure AS failed, f.name AS event
+                   FROM followup f JOIN receipts r ON r.id = f.receipt
+                   WHERE r.release_clock=? AND f.observed>=? AND f.observed<?
+                   ORDER BY f.observed, f.receipt'''
+        with self.storage.cursor() as database:
+            rows = database.execute(query, (release, begin, end)).fetchall()
+        events = []
+        for run, requested_at, lane, content, feedback_at, failed, event in rows:
+            try:
+                payload = json.loads(content) if isinstance(content, str) else (content or {})
+            except (ValueError, TypeError):
+                payload = {}
+            events.append(dict(run=run, requested_at=requested_at, lane=lane, content=payload,
+                               feedback_at=feedback_at, failed=bool(failed), event=event))
+        return events
+
     def summary(self, release):
         with self.storage.cursor() as database:
             lanes = dict(database.execute('SELECT lane,count(*) FROM receipts WHERE release_clock=? GROUP BY lane',(release,)))

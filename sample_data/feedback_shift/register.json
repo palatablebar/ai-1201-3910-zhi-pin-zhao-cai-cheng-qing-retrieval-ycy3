@@ -1,0 +1,123 @@
+{
+  "expected_epoch": 0,
+  "operator": "morning-desk",
+  "records": [
+    {
+      "key": "colour-rush",
+      "revision": 1,
+      "title": "布面色差快速放行提示",
+      "body": "布面色差快速放行提示。当班人员应保持灯箱台面清洁。抽检结果由组长签字后归档。",
+      "region": "central",
+      "group": "colour",
+      "roles": [],
+      "tags": ["布面色差", "快速放行", "招采"],
+      "facets": {"route": "board/near", "class": "招采"},
+      "starts": 11050,
+      "ends": 16000,
+      "attributes": {
+        "clock": {"observed_at": 11800, "value": 0.8, "slot_at": 12600},
+        "clearance": "release-main",
+        "question_contract": "colour"
+      }
+    },
+    {
+      "key": "fabric-main",
+      "revision": 1,
+      "title": "织物验收逐匹核对规程",
+      "body": "织物验收须逐匹核对幅宽、克重与色牢度记录。验收记录由当班双方签字留存。",
+      "region": "central",
+      "group": "fabric",
+      "roles": [],
+      "tags": ["织物验收", "招采"],
+      "facets": {"route": "board/near", "class": "招采"},
+      "starts": 11000,
+      "ends": 16200,
+      "attributes": {
+        "clock": {"observed_at": 11960, "value": 0.92, "slot_at": 12500},
+        "clearance": "release-main"
+      }
+    },
+    {
+      "key": "addendum-number",
+      "revision": 1,
+      "title": "补遗文号登记说明",
+      "body": "补遗文号应在澄清便笺抬头登记，并与公开补遗渠道的编号保持一致。",
+      "region": "central",
+      "group": "addendum",
+      "roles": [],
+      "tags": ["补遗文号", "招采"],
+      "facets": {"route": "portal/public", "class": "招采"},
+      "starts": 11100,
+      "ends": 16500,
+      "attributes": {
+        "clock": {"observed_at": 12000, "value": 0.85},
+        "clearance": "release-main",
+        "amendment": "thread-approval",
+        "question_contract": "addendum"
+      }
+    },
+    {
+      "key": "delivery-tail",
+      "revision": 1,
+      "title": "外箱标签邮寄要求",
+      "body": "外箱标签邮寄要求。请携带当班签收记录到收发窗口办理邮寄。",
+      "region": "central",
+      "group": "delivery",
+      "roles": [],
+      "tags": ["外箱标签", "邮寄", "招采"],
+      "facets": {"route": "transfer", "class": "招采"},
+      "starts": 11180,
+      "ends": 16200,
+      "attributes": {
+        "clock": {"observed_at": 11880, "value": 0.66, "slot_at": 17200},
+        "clearance": "release-main"
+      }
+    },
+    {
+      "key": "old-batch-clause",
+      "revision": 1,
+      "title": "旧批次验收交接说明",
+      "body": "旧批次验收交接说明。上一班次的验收结论仅适用于已封样的旧批次。",
+      "region": "central",
+      "group": "fabric",
+      "roles": [],
+      "tags": ["旧批次验收", "交接"],
+      "facets": {"route": "board/near", "class": "招采"},
+      "starts": 11000,
+      "ends": 14000,
+      "attributes": {
+        "clock": {"observed_at": 9600, "value": 0.7},
+        "clearance": "release-main"
+      }
+    }
+  ],
+  "policy": {
+    "aliases": {
+      "对色容差": "布面色差"
+    },
+    "selection": {
+      "character_budget": 240,
+      "per_document": 2
+    },
+    "guard": {
+      "lead": 60,
+      "clearances": {
+        "release-main": {
+          "revision": 1,
+          "release_at": 11700
+        }
+      }
+    },
+    "signal": {},
+    "operation": {
+      "addenda": [
+        {
+          "id": "thread-approval",
+          "issued": 11800,
+          "revision": 1,
+          "precedence": 1
+        }
+      ]
+    }
+  }
+}

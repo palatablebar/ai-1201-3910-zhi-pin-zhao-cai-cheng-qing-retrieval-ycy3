@@ -55,6 +55,11 @@ def parser():
     }.items():
         command = sub.add_parser(op, help=brief)
         command.add_argument('payload', help='JSON 文件或 -（从标准输入读取）')
+    tighten_parser = sub.add_parser('tighten',
+                                    aliases=['feedback-review', 'tightening-review',
+                                             'feedback', 'calibrate', 'review-feedback'],
+                                    help='依据本代际窗内误答决定定向收紧名单')
+    tighten_parser.add_argument('payload', help='JSON 文件或 -（从标准输入读取）')
     sub.add_parser('status', help='查看当前激活代际')
     sub.add_parser('activity', help='查看版本切换和决定汇总')
     trial = sub.add_parser('demo', help='在临时库重放样本')
@@ -80,14 +85,18 @@ def main(argv=None):
         if options.operation == 'demo':
             result = demonstration(options.samples, options.degraded)
         else:
+            operation = {'feedback-review': 'tighten', 'tightening-review': 'tighten',
+                         'feedback': 'tighten', 'calibrate': 'tighten',
+                         'review-feedback': 'tighten'}.get(options.operation, options.operation)
             desk = Desk(options.state)
             calls = {'answer-tender': desk.find, 'publish': desk.catalog.promote,
                      'rollback': desk.catalog.restore, 'hold': desk.catalog.hold,
-                     'outcome': desk.receipts.record_outcome, 'citation': desk.citation}
-            if options.operation in calls:
-                result = calls[options.operation](read(options.payload))
+                     'outcome': desk.receipts.record_outcome, 'tighten': desk.tighten,
+                     'citation': desk.citation}
+            if operation in calls:
+                result = calls[operation](read(options.payload))
             else:
-                result = desk.status() if options.operation == 'status' else desk.activity()
+                result = desk.status() if operation == 'status' else desk.activity()
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
         return 0
     except (OSError, ValueError) as error:

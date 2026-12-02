@@ -1,7 +1,7 @@
 from dataclasses import asdict, replace
 from pathlib import Path
 
-from .model import Candidate, Conflict, Missing, Request, integer, mapping
+from .model import Candidate, Conflict, ContractError, Missing, Request, integer, mapping
 from .addendum_editions.service import Catalog
 from .tender_passages.service import compile_index, inspect_query
 from .notice_freshness.service import distribution, epoch_horizon, validate as signal_policy
@@ -10,6 +10,7 @@ from .addendum_citations.service import choose_with_metrics, validate as selecti
 from .amendment_chain.service import assess, validate as operation_policy
 from .clarification_log.contracts import RunKey, rolling_funnel
 from .clarification_log.service import Receipts
+from .tightening.service import TighteningController
 
 
 class Desk:
@@ -17,6 +18,7 @@ class Desk:
         path = Path(home)
         self.catalog = Catalog(path / 'catalog.sqlite3', self._compile)
         self.receipts = Receipts(path / 'activity.sqlite3')
+        self.tightening = TighteningController(path / 'tightening.json', self.receipts)
 
     @staticmethod
     def _compile(rows, policy, previous, changed):
@@ -48,12 +50,36 @@ class Desk:
         checked, declined = assess(snapshot, request, scored, cohort)
         for reason, count in declined.items():
             denied[reason] = denied.get(reason, 0)+count
-        result = choose_with_metrics(snapshot, request, cohort, checked)
+        plan = self.tightening.plan_for(snapshot.epoch)
+        gate = self.tightening.gate_for(snapshot, request, plan, candidates=checked)
+        checked, quarantine_counts, quarantined = self.tightening.quarantine(checked, plan, gate.scope)
+        for reason, count in quarantine_counts.items():
+            denied[reason] = denied.get(reason, 0) + count
+        result = choose_with_metrics(snapshot, request, cohort, checked, gate=gate)
         result.update(filtered=denied, signals=asdict(provenance), recalled=len(recalled), search=channels, route=cohort.lane,
                       route_reason=cohort.reason, experiment=cohort.experiment, bucket=cohort.bucket,
                       digest=snapshot.digest, at=request.at)
         result['observation_window'] = window
+        result['attribution'] = {'query': request.query, 'follow_up': request.follow_up, **gate.scope}
+        result['tightening_quarantine'] = quarantined
         return self.receipts.save(key, cohort.lane, result)
+
+    def tighten(self, payload):
+        payload = mapping(payload, 'tightening request')
+        action = payload.get('action', 'decide')
+        latest = self.catalog.read()
+        epoch = integer(payload['epoch'], 'epoch', 0) if 'epoch' in payload else latest.epoch
+        if action == 'release':
+            return self.tightening.release(epoch)
+        if action == 'status':
+            return self.tightening.status(epoch)
+        if action != 'decide':
+            raise ContractError('TIGHTENING_ACTION_UNKNOWN')
+        return self.tightening.review(epoch, payload)
+
+    def tightening_status(self, epoch=None):
+        latest = self.catalog.read()
+        return self.tightening.status(latest.epoch if epoch is None else epoch)
 
     def status(self):
         latest = self.catalog.read()
@@ -63,6 +89,7 @@ class Desk:
         anchor = self.catalog.read()
         return {'head': self.status(), 'history': self.catalog.history(after),
                 'observations': self.receipts.summary(anchor.epoch), 'generation': self.catalog.release_info(anchor.version),
+                'tightening': self.tightening.status(anchor.epoch),
                 'recent': self.receipts.timeline(anchor.epoch, 0, 20)}
 
     def funnel(self, request):

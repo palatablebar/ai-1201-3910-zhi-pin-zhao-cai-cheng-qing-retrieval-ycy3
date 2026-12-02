@@ -75,16 +75,23 @@ def citation_focus(quotes):
             'retained_characters':sum(len(line['quote']) for line in quotes),'integrity':stream.hexdigest()}
 
 
-def decide(snapshot, request, cohort, pool, limit, rule):
+def decide(snapshot, request, cohort, pool, limit, rule, gate=None):
     citations, matches, emitted = [], [], set()
     remaining = rule.budget
     omitted = {}
+    gate_rejected = 0
+    gate_blocked_docs = []
     for hit in canonical_order(pool):
         if len(matches) >= limit:
             break
         maximum = rule.per_doc
+        gate_blocked_here = False
         for piece in hit.evidence:
             if not maximum or not accept_quote(piece,remaining,rule):
+                continue
+            if gate is not None and not gate.allows(piece, hit.key):
+                gate_rejected += 1
+                gate_blocked_here = True
                 continue
             result = claim(hit.row, piece, snapshot.version)
             if result is None or len(result['quote']) > remaining or result['digest'] in emitted:
@@ -96,9 +103,18 @@ def decide(snapshot, request, cohort, pool, limit, rule):
         if maximum < rule.per_doc:
             matches.append(render(hit))
         else:
-            cause = omitted_reason(hit,(),remaining,rule)
+            if (gate is not None and gate.active and gate_blocked_here
+                    and gate.applies_to(hit.key)):
+                cause = 'TIGHTENED_SUPPORT'
+                gate_blocked_docs.append(hit.key)
+            else:
+                cause = omitted_reason(hit,(),remaining,rule)
             omitted[cause] = omitted.get(cause,0)+1
     rationale = 'EXTRACTED_WITH_CITATIONS' if citations else 'NO_VISIBLE_SUPPORT'
-    return {'items': matches, 'citations': citations, 'answer': '\n'.join(hit['quote'] for hit in citations),
+    result = {'items': matches, 'citations': citations, 'answer': '\n'.join(hit['quote'] for hit in citations),
             'decision': rationale, 'unused_characters': remaining, 'source_coverage':source_coverage(citations),
             'omitted_support': omitted, 'focus':citation_focus(citations)}
+    if gate is not None:
+        result['tightening'] = gate.report({'rejected_passages': gate_rejected,
+                                            'blocked_documents': sorted(set(gate_blocked_docs))})
+    return result
